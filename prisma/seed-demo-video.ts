@@ -8,25 +8,24 @@
  *   Officer:  officer@fixtrack.demo (Sarah Ahmed)
  *   Worker:   worker@fixtrack.demo  (Usman Ali)
  */
-import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import fs from "fs";
 import path from "path";
+import { prisma } from "../src/lib/prisma";
+import { ensureSeedUpload } from "./seed-utils";
 
-const prisma = new PrismaClient();
 const DEMO_PASSWORD = "DemoUser123!";
-
-function getFileSize(relPath: string): number {
-  const full = path.join(process.cwd(), "uploads", relPath);
-  try {
-    return fs.statSync(full).size;
-  } catch {
-    return 80000;
-  }
-}
 
 async function main() {
   console.log("Seeding Karachi demonstration data (non-destructive)...");
+
+  const seededUploads = await Promise.all([
+    ensureSeedUpload("complaints/delhi-uneven-road.jpg"),
+    ensureSeedUpload("complaints/mumbai-traffic-road.jpg"),
+    ensureSeedUpload("complaints/ahmedabad-rain-potholes.jpg"),
+  ]);
+  const uploadSizesByFile = new Map(
+    seededUploads.map((upload) => [upload.fileName, upload.sizeBytes])
+  );
 
   const passHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
@@ -404,7 +403,7 @@ async function main() {
                 imagePath: `/api/uploads?file=${encodeURIComponent(r.image)}`,
                 fileName: path.basename(r.image),
                 mimeType: "image/jpeg",
-                sizeBytes: getFileSize(r.image),
+                sizeBytes: uploadSizesByFile.get(path.basename(r.image)) ?? 80000,
               },
             }
           : undefined,

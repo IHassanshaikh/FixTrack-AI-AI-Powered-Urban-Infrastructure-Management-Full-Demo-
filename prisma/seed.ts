@@ -1,18 +1,6 @@
-import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import fs from "fs";
-import path from "path";
-
-const prisma = new PrismaClient();
-
-function getFileSize(relPath: string): number {
-  const full = path.join(process.cwd(), "uploads", relPath);
-  try {
-    return fs.statSync(full).size;
-  } catch {
-    return 120000;
-  }
-}
+import { prisma } from "../src/lib/prisma";
+import { ensureSeedUpload } from "./seed-utils";
 
 async function main() {
   console.log("Seeding FixTrack AI database with real user profiles and uploaded photos...");
@@ -133,14 +121,19 @@ async function main() {
     },
   });
 
-  // Clear any old complaints so only real photo-backed records exist
-  await prisma.complaint.deleteMany({});
+  // Ensure demo photographs are stored in the Upload table (non-destructive)
+  const [delhiImage, mumbaiImage, ahmedabadImage] = await Promise.all([
+    ensureSeedUpload("complaints/delhi-uneven-road.jpg"),
+    ensureSeedUpload("complaints/mumbai-traffic-road.jpg"),
+    ensureSeedUpload("complaints/ahmedabad-rain-potholes.jpg"),
+  ]);
 
   const now = Date.now();
   const hoursAgo = (h: number) => new Date(now - h * 60 * 60 * 1000);
 
-  // Complaint 1: Delhi uneven / broken road
-  const delhi = await prisma.complaint.create({
+  // Complaint 1: Delhi uneven / broken road (idempotent: skip if already seeded)
+  if (!(await prisma.complaint.findUnique({ where: { trackingNumber: "FT-2026-0001" } }))) {
+  await prisma.complaint.create({
     data: {
       trackingNumber: "FT-2026-0001",
       userId: rohan.id,
@@ -174,7 +167,7 @@ async function main() {
           imagePath: "/api/uploads?file=complaints%2Fdelhi-uneven-road.jpg",
           fileName: "delhi-uneven-road.jpg",
           mimeType: "image/jpeg",
-          sizeBytes: getFileSize("complaints/delhi-uneven-road.jpg"),
+          sizeBytes: delhiImage.sizeBytes,
         },
       },
       aiDetections: {
@@ -223,19 +216,27 @@ async function main() {
       },
     },
   });
+  }
 
-  await prisma.assignment.create({
-    data: {
-      complaintId: delhi.id,
-      teamId: roadTeam.id,
-      workerId: worker.id,
-      assignedById: officer.id,
-      status: "IN_PROGRESS",
-      instructions: "Clear broken asphalt slabs and cordon off Lane 2 before evening rush hour.",
-    },
+  const delhi = await prisma.complaint.findUniqueOrThrow({
+    where: { trackingNumber: "FT-2026-0001" },
+    select: { id: true },
   });
+  if (!(await prisma.assignment.findFirst({ where: { complaintId: delhi.id } }))) {
+    await prisma.assignment.create({
+      data: {
+        complaintId: delhi.id,
+        teamId: roadTeam.id,
+        workerId: worker.id,
+        assignedById: officer.id,
+        status: "IN_PROGRESS",
+        instructions: "Clear broken asphalt slabs and cordon off Lane 2 before evening rush hour.",
+      },
+    });
+  }
 
   // Complaint 2: Mumbai congested traffic road
+  if (!(await prisma.complaint.findUnique({ where: { trackingNumber: "FT-2026-0002" } }))) {
   await prisma.complaint.create({
     data: {
       trackingNumber: "FT-2026-0002",
@@ -269,7 +270,7 @@ async function main() {
           imagePath: "/api/uploads?file=complaints%2Fmumbai-traffic-road.jpg",
           fileName: "mumbai-traffic-road.jpg",
           mimeType: "image/jpeg",
-          sizeBytes: getFileSize("complaints/mumbai-traffic-road.jpg"),
+          sizeBytes: mumbaiImage.sizeBytes,
         },
       },
       aiDetections: {
@@ -311,8 +312,10 @@ async function main() {
       },
     },
   });
+  }
 
   // Complaint 3: Ahmedabad rain potholes
+  if (!(await prisma.complaint.findUnique({ where: { trackingNumber: "FT-2026-0003" } }))) {
   await prisma.complaint.create({
     data: {
       trackingNumber: "FT-2026-0003",
@@ -346,7 +349,7 @@ async function main() {
           imagePath: "/api/uploads?file=complaints%2Fahmedabad-rain-potholes.jpg",
           fileName: "ahmedabad-rain-potholes.jpg",
           mimeType: "image/jpeg",
-          sizeBytes: getFileSize("complaints/ahmedabad-rain-potholes.jpg"),
+          sizeBytes: ahmedabadImage.sizeBytes,
         },
       },
       aiDetections: {
@@ -388,36 +391,58 @@ async function main() {
       },
     },
   });
+  }
 
   // Add real social engagement (likes & comments) linked to the real user profiles
-  const allComplaints = await prisma.complaint.findMany({ orderBy: { trackingNumber: "asc" } });
-  const [c1, c2, c3] = allComplaints;
+  const [c1, c2, c3] = await Promise.all([
+    prisma.complaint.findUnique({ where: { trackingNumber: "FT-2026-0001" } }),
+    prisma.complaint.findUnique({ where: { trackingNumber: "FT-2026-0002" } }),
+    prisma.complaint.findUnique({ where: { trackingNumber: "FT-2026-0003" } }),
+  ]);
 
   if (c1 && c2 && c3) {
-    await prisma.complaintLike.createMany({
-      data: [
-        { complaintId: c1.id, userId: priya.id },
-        { complaintId: c1.id, userId: arjun.id },
-        { complaintId: c2.id, userId: rohan.id },
-        { complaintId: c3.id, userId: rohan.id },
-        { complaintId: c3.id, userId: priya.id },
-      ],
-    });
+    const likePairs = [
+      { complaintId: c1.id, userId: priya.id },
+      { complaintId: c1.id, userId: arjun.id },
+      { complaintId: c2.id, userId: rohan.id },
+      { complaintId: c3.id, userId: rohan.id },
+      { complaintId: c3.id, userId: priya.id },
+    ];
+    for (const pair of likePairs) {
+      await prisma.complaintLike.upsert({
+        where: {
+          complaintId_userId: pair,
+        },
+        update: {},
+        create: pair,
+      });
+    }
 
-    await prisma.complaintComment.createMany({
-      data: [
-        {
-          complaintId: c1.id,
-          userId: priya.id,
-          content: "Drove past here yesterday evening — really dangerous for bikes after dark.",
+    const commentSeeds = [
+      {
+        complaintId: c1.id,
+        userId: priya.id,
+        content: "Drove past here yesterday evening — really dangerous for bikes after dark.",
+      },
+      {
+        complaintId: c3.id,
+        userId: rohan.id,
+        content: "Same situation during every monsoon shower. Glad this is approved for repair.",
+      },
+    ];
+    for (const comment of commentSeeds) {
+      const existing = await prisma.complaintComment.findFirst({
+        where: {
+          complaintId: comment.complaintId,
+          userId: comment.userId,
+          content: comment.content,
         },
-        {
-          complaintId: c3.id,
-          userId: rohan.id,
-          content: "Same situation during every monsoon shower. Glad this is approved for repair.",
-        },
-      ],
-    });
+        select: { id: true },
+      });
+      if (!existing) {
+        await prisma.complaintComment.create({ data: comment });
+      }
+    }
   }
 
   // Silence unused variable warning cleanly

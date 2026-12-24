@@ -21,9 +21,9 @@ export default async function PrivacyPage() {
           <section>
             <h2 className="text-base font-bold text-slate-900">1. Data Storage</h2>
             <p className="mt-1">
-              FixTrack AI runs locally using an SQLite database (<code>prisma/dev.db</code>) and
-              local filesystem image storage. Uploaded complaint photographs and repair evidence are
-              stored solely on the host server.
+              Locally, FixTrack AI uses an SQLite database (<code>prisma/dev.db</code>). Hosted
+              deployments use a hosted Turso (libSQL) database and store uploaded complaint
+              photographs and repair evidence in the database.
             </p>
           </section>
           <section>

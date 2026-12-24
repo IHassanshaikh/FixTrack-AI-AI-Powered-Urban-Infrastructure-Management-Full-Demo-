@@ -54,16 +54,13 @@ cp .env.example .env
 
 npx prisma generate
 npx prisma db push
-npx tsx prisma/seed.ts
+npm run db:seed:all
 npm run dev
 ```
 
 Open **`http://localhost:3000`**.
 
-### Optional: Karachi Demo Video Seed Data (Non-Destructive)
-```bash
-npx tsx prisma/seed-demo-video.ts
-```
+> Uploaded photos and seeded demo photos are stored in the database (`Upload` table), so the same code works locally with SQLite and on Vercel with Turso.
 
 ### Demo Accounts
 | Role | Email | Password |
@@ -74,11 +71,25 @@ npx tsx prisma/seed-demo-video.ts
 
 ---
 
-## Environment Variables (Vercel / Self-Hosted)
+## Deploying on Vercel
 
-See [`.env.example`](.env.example).
+Vercel serverless functions cannot write to or share a local SQLite file (`prisma/dev.db`), and local `/uploads` are ephemeral. For production, the app automatically switches to a hosted **Turso (libSQL)** database and stores images in the database.
 
-> **Deployment note:** This project uses **local SQLite (`prisma/dev.db`)** and local filesystem uploads (`/uploads`), which are ideal for local development and single-instance self-hosted servers. On serverless platforms like Vercel, local filesystem storage is ephemeral—for durable production storage, migrate to a hosted Postgres database (e.g. Neon/Supabase) and object storage (e.g. S3/Cloudinary).
+1. In the Vercel project, open **Storage** (or Marketplace) and connect a **Turso** database to the project.
+2. Confirm these environment variables are available for Production (and Preview if desired):
+   - `TURSO_DATABASE_URL` (from Turso)
+   - `TURSO_AUTH_TOKEN` (from Turso)
+   - `AUTH_SECRET` (random secret, e.g. `openssl rand -base64 32`)
+   - `AUTH_TRUST_HOST=true`
+   - `GEMINI_API_KEY` (optional; AI falls back gracefully if omitted)
+3. Redeploy (push to `main` or trigger a manual deploy).
+
+During `npm run build`, `scripts/setup-turso.mjs` runs automatically:
+- creates the database schema from `prisma/turso-schema.sql` if the Turso database is empty,
+- creates the `Upload` table when upgrading an older database,
+- seeds demo users/complaints/photos if no seed data exists yet.
+
+`TURSO_DATABASE_URL` is also supported in `.env` if you want to run against Turso locally; when it is unset, local development continues to use `prisma/dev.db`.
 
 ---
 

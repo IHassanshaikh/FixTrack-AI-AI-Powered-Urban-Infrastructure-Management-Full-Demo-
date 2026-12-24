@@ -103,7 +103,7 @@ export default async function HomePage() {
                     City Infrastructure Pulse
                   </span>
                   <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                    SQLite Live
+                    Database Live
                   </span>
                 </div>
 
@@ -423,8 +423,8 @@ export default async function HomePage() {
               a: "No. Crews can update status to In Progress and upload after-repair evidence for verification, but only a municipal officer can mark the complaint officially Resolved.",
             },
             {
-              q: "Is my data stored in a cloud database?",
-              a: "No. The entire application runs against a genuine local SQLite database file (prisma/dev.db) with local image upload storage.",
+              q: "Where is my data stored?",
+              a: "Local development uses a SQLite database file (prisma/dev.db). Hosted deployments use a hosted Turso (libSQL) database, and uploaded complaint photographs and repair evidence are stored in the database so they persist on serverless hosting.",
             },
             {
               q: "What if AI detection fails or an image is blurry?",

@@ -1,19 +1,11 @@
 import { NextResponse } from "next/server";
-import fs from "fs/promises";
-import path from "path";
 import { auth } from "@/lib/auth";
 import {
-  resolveSafeUploadPath,
+  parseRelativeUploadPath,
+  readUploadedImage,
   saveUploadedImage,
   type UploadFolder,
 } from "@/lib/storage";
-
-const MIME_BY_EXT: Record<string, string> = {
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".png": "image/png",
-  ".webp": "image/webp",
-};
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -48,22 +40,26 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Missing file parameter." }, { status: 400 });
   }
 
-  const safePath = resolveSafeUploadPath(fileParam);
-  if (!safePath) {
+  if (!parseRelativeUploadPath(fileParam)) {
     return NextResponse.json({ error: "Invalid file path." }, { status: 400 });
   }
 
   try {
-    const buffer = await fs.readFile(safePath);
-    const ext = path.extname(safePath).toLowerCase();
-    return new NextResponse(buffer, {
+    const image = await readUploadedImage(fileParam);
+    if (!image) {
+      return NextResponse.json({ error: "File not found." }, { status: 404 });
+    }
+
+    return new NextResponse(new Uint8Array(image.data), {
       status: 200,
       headers: {
-        "Content-Type": MIME_BY_EXT[ext] ?? "application/octet-stream",
-        "Cache-Control": "private, max-age=3600",
+        "Content-Type": image.mimeType,
+        "Content-Length": String(image.data.byteLength),
+        "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
-  } catch {
-    return NextResponse.json({ error: "File not found." }, { status: 404 });
+  } catch (error) {
+    console.error("Read upload error:", error);
+    return NextResponse.json({ error: "Could not load image." }, { status: 500 });
   }
 }

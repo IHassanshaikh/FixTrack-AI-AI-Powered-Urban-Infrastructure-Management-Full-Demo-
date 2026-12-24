@@ -7,6 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Upload {
+  id        String   @id @default(cuid())
+  folder    String
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@unique([folder, fileName])
+  @@index([createdAt])
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -36,7 +49,7 @@ model User {
 model Team {
   id          String   @id @default(cuid())
   name        String   @unique
-  specialty   String   // ROAD_DAMAGE | WATER_INFRASTRUCTURE | DRAINAGE | PUBLIC_SAFETY | WASTE_MANAGEMENT | ELECTRICITY | GENERAL
+  specialty   String // ROAD_DAMAGE | WATER_INFRASTRUCTURE | DRAINAGE | PUBLIC_SAFETY | WASTE_MANAGEMENT | ELECTRICITY | GENERAL
   description String?
   phone       String?
   status      String   @default("ACTIVE") // ACTIVE | BUSY | INACTIVE
@@ -48,20 +61,20 @@ model Team {
 }
 
 model Complaint {
-  id             String   @id @default(cuid())
-  trackingNumber String   @unique
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title          String
-  description    String
-  category       String   // ROAD_DAMAGE | WATER_INFRASTRUCTURE | DRAINAGE | PUBLIC_SAFETY | WASTE_MANAGEMENT | ELECTRICITY
-  severity       String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
-  priorityScore  Int      @default(40)
-  priorityLevel  String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
-  priorityReason String?
-  publicSafetyRisk Boolean @default(false)
-  locationImpact String   @default("MODERATE") // LOW | MODERATE | HIGH | CRITICAL
-  status         String   @default("PENDING_REVIEW")
+  id                String   @id @default(cuid())
+  trackingNumber    String   @unique
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title             String
+  description       String
+  category          String // ROAD_DAMAGE | WATER_INFRASTRUCTURE | DRAINAGE | PUBLIC_SAFETY | WASTE_MANAGEMENT | ELECTRICITY
+  severity          String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  priorityScore     Int      @default(40)
+  priorityLevel     String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  priorityReason    String?
+  publicSafetyRisk  Boolean  @default(false)
+  locationImpact    String   @default("MODERATE") // LOW | MODERATE | HIGH | CRITICAL
+  status            String   @default("PENDING_REVIEW")
   // SUBMITTED | AI_PROCESSING | PENDING_REVIEW | APPROVED | REJECTED | ASSIGNED | IN_PROGRESS | REPAIR_SUBMITTED | VERIFICATION | RESOLVED
   latitude          Float
   longitude         Float
@@ -114,21 +127,21 @@ model ComplaintImage {
 }
 
 model AIDetection {
-  id                   String    @id @default(cuid())
-  complaintId          String
-  complaint            Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
-  detectedCategory     String?
-  detectedIssue        String?
-  description          String?
-  severity             String?
-  confidence           Float     @default(0)
-  publicSafetyRisk     Boolean   @default(false)
-  recommendedAction    String?
-  requiresHumanReview  Boolean   @default(true)
-  detectionsJson       String?   // JSON array of detections
-  rawAnalysis          String?
-  model                String    @default("gemini-2.0-flash")
-  createdAt            DateTime  @default(now())
+  id                  String    @id @default(cuid())
+  complaintId         String
+  complaint           Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  detectedCategory    String?
+  detectedIssue       String?
+  description         String?
+  severity            String?
+  confidence          Float     @default(0)
+  publicSafetyRisk    Boolean   @default(false)
+  recommendedAction   String?
+  requiresHumanReview Boolean   @default(true)
+  detectionsJson      String? // JSON array of detections
+  rawAnalysis         String?
+  model               String    @default("gemini-2.0-flash")
+  createdAt           DateTime  @default(now())
 
   @@index([complaintId])
 }
@@ -167,7 +180,7 @@ model RepairEvidence {
   imagePath    String
   evidenceType String     @default("AFTER") // BEFORE | AFTER | PROGRESS
   notes        String?
-  aiComparison String?    // JSON comparison result if run
+  aiComparison String? // JSON comparison result if run
   uploadedAt   DateTime   @default(now())
 
   @@index([assignmentId])
