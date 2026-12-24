@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:06,716
+FixTrack AI begins with a public portal that makes infrastructure reporting accessible.
+
+2
+00:00:06,716 --> 00:00:16,231
+Citizens can explore community issues, understand how reports are prioritized, and follow the progress of infrastructure repairs.
+
+3
+00:00:16,231 --> 00:00:26,306
+The public portal also provides transparency through community reporting, complaint tracking, location-based clusters, and a field evidence gallery.

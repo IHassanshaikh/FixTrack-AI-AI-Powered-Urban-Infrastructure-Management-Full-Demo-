@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:08,046
+Municipal officers receive a centralized operational dashboard that transforms incoming complaints into actionable infrastructure intelligence.
+
+2
+00:00:08,046 --> 00:00:12,337
+Not every infrastructure issue has the same impact.
+
+3
+00:00:12,337 --> 00:00:23,066
+FixTrack AI uses an explainable priority engine that evaluates damage severity, public safety, location impact, reporting frequency, and waiting time.
+
+4
+00:00:23,066 --> 00:00:28,430
+This helps authorities identify the problems that require attention first.
+
+5
+00:00:28,430 --> 00:00:39,158
+Once a complaint is reviewed, municipal officers can assign it to an appropriate maintenance team and monitor the repair process.

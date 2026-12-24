@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:04,635
+FixTrack AI connects municipal decisions directly to field operations.
+
+2
+00:00:04,635 --> 00:00:09,270
+Maintenance workers receive assigned jobs through their dedicated workspace.
+
+3
+00:00:09,270 --> 00:00:15,966
+Maintenance teams can update job progress and submit photographic evidence after completing repairs.
+
+4
+00:00:15,966 --> 00:00:25,751
+This creates a documented record of the work performed and sends the task back to municipal authorities for verification.

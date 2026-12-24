@@ -1,0 +1,259 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CITIZEN") // CITIZEN | MUNICIPAL | MAINTENANCE
+  phone        String?
+  teamId       String?
+  team         Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  complaints         Complaint[]
+  assignedWork       Assignment[]       @relation("WorkerAssignments")
+  createdAssignments Assignment[]       @relation("AssignedByOfficer")
+  historyChanges     ComplaintHistory[]
+  notifications      Notification[]
+  repairUploads      RepairEvidence[]
+  likes              ComplaintLike[]
+  comments           ComplaintComment[]
+  reshares           ComplaintReshare[]
+
+  @@index([role])
+  @@index([teamId])
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  specialty   String   // ROAD_DAMAGE | WATER_INFRASTRUCTURE | DRAINAGE | PUBLIC_SAFETY | WASTE_MANAGEMENT | ELECTRICITY | GENERAL
+  description String?
+  phone       String?
+  status      String   @default("ACTIVE") // ACTIVE | BUSY | INACTIVE
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members     User[]
+  assignments Assignment[]
+}
+
+model Complaint {
+  id             String   @id @default(cuid())
+  trackingNumber String   @unique
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  description    String
+  category       String   // ROAD_DAMAGE | WATER_INFRASTRUCTURE | DRAINAGE | PUBLIC_SAFETY | WASTE_MANAGEMENT | ELECTRICITY
+  severity       String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  priorityScore  Int      @default(40)
+  priorityLevel  String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  priorityReason String?
+  publicSafetyRisk Boolean @default(false)
+  locationImpact String   @default("MODERATE") // LOW | MODERATE | HIGH | CRITICAL
+  status         String   @default("PENDING_REVIEW")
+  // SUBMITTED | AI_PROCESSING | PENDING_REVIEW | APPROVED | REJECTED | ASSIGNED | IN_PROGRESS | REPAIR_SUBMITTED | VERIFICATION | RESOLVED
+  latitude          Float
+  longitude         Float
+  address           String
+  street            String?
+  area              String?
+  city              String?
+  postalCode        String?
+  landmark          String?
+  durationNoticed   String?
+  contactPreference String?  @default("IN_APP") // IN_APP | PHONE | EMAIL
+  isPublic          Boolean  @default(true)
+  clusterKey        String?
+  rejectionReason   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  images        ComplaintImage[]
+  aiDetections  AIDetection[]
+  assignments   Assignment[]
+  history       ComplaintHistory[]
+  duplicates    ComplaintDuplicate[] @relation("PrimaryComplaint")
+  duplicateOf   ComplaintDuplicate[] @relation("DuplicateComplaint")
+  notifications Notification[]
+  likes         ComplaintLike[]
+  comments      ComplaintComment[]
+  reshares      ComplaintReshare[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([category])
+  @@index([severity])
+  @@index([priorityScore])
+  @@index([clusterKey])
+  @@index([isPublic])
+  @@index([createdAt])
+}
+
+model ComplaintImage {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  imagePath   String
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  uploadedAt  DateTime  @default(now())
+
+  @@index([complaintId])
+}
+
+model AIDetection {
+  id                   String    @id @default(cuid())
+  complaintId          String
+  complaint            Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  detectedCategory     String?
+  detectedIssue        String?
+  description          String?
+  severity             String?
+  confidence           Float     @default(0)
+  publicSafetyRisk     Boolean   @default(false)
+  recommendedAction    String?
+  requiresHumanReview  Boolean   @default(true)
+  detectionsJson       String?   // JSON array of detections
+  rawAnalysis          String?
+  model                String    @default("gemini-2.0-flash")
+  createdAt            DateTime  @default(now())
+
+  @@index([complaintId])
+}
+
+model Assignment {
+  id           String    @id @default(cuid())
+  complaintId  String
+  complaint    Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  teamId       String
+  team         Team      @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  workerId     String?
+  worker       User?     @relation("WorkerAssignments", fields: [workerId], references: [id], onDelete: SetNull)
+  assignedById String
+  assignedBy   User      @relation("AssignedByOfficer", fields: [assignedById], references: [id], onDelete: Restrict)
+  status       String    @default("ASSIGNED") // ASSIGNED | IN_PROGRESS | REPAIR_SUBMITTED | VERIFIED | RETURNED
+  instructions String?
+  notes        String?
+  assignedAt   DateTime  @default(now())
+  completedAt  DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  evidence RepairEvidence[]
+
+  @@index([complaintId])
+  @@index([teamId])
+  @@index([workerId])
+  @@index([status])
+}
+
+model RepairEvidence {
+  id           String     @id @default(cuid())
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  uploadedById String?
+  uploadedBy   User?      @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  imagePath    String
+  evidenceType String     @default("AFTER") // BEFORE | AFTER | PROGRESS
+  notes        String?
+  aiComparison String?    // JSON comparison result if run
+  uploadedAt   DateTime   @default(now())
+
+  @@index([assignmentId])
+}
+
+model ComplaintHistory {
+  id             String    @id @default(cuid())
+  complaintId    String
+  complaint      Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  changedById    String?
+  changedBy      User?     @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  previousStatus String?
+  newStatus      String
+  notes          String?
+  createdAt      DateTime  @default(now())
+
+  @@index([complaintId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  complaintId String?
+  complaint   Complaint? @relation(fields: [complaintId], references: [id], onDelete: SetNull)
+  title       String
+  message     String
+  type        String     @default("INFO") // INFO | WARNING | SUCCESS | CRITICAL
+  read        Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+model ComplaintDuplicate {
+  id                   String    @id @default(cuid())
+  primaryComplaintId   String
+  primaryComplaint     Complaint @relation("PrimaryComplaint", fields: [primaryComplaintId], references: [id], onDelete: Cascade)
+  duplicateComplaintId String
+  duplicateComplaint   Complaint @relation("DuplicateComplaint", fields: [duplicateComplaintId], references: [id], onDelete: Cascade)
+  similarityScore      Float     @default(0)
+  distanceMeters       Float?
+  status               String    @default("FLAGGED") // FLAGGED | MERGED | DISMISSED
+  createdAt            DateTime  @default(now())
+
+  @@unique([primaryComplaintId, duplicateComplaintId])
+  @@index([primaryComplaintId])
+  @@index([duplicateComplaintId])
+}
+
+model ComplaintLike {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([complaintId, userId])
+  @@index([complaintId])
+}
+
+model ComplaintComment {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content     String
+  createdAt   DateTime  @default(now())
+
+  @@index([complaintId])
+  @@index([createdAt])
+}
+
+model ComplaintReshare {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  note        String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([complaintId, userId])
+  @@index([complaintId])
+}

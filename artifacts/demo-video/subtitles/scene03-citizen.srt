@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:11,388
+Citizens receive a dedicated dashboard where they can monitor their reports, view ongoing complaints, and follow the progress of issues they have submitted.
+
+2
+00:00:11,388 --> 00:00:16,340
+One of FixTrack AI's key features is AI-powered image analysis.
+
+3
+00:00:16,340 --> 00:00:27,233
+When citizens upload a photograph, the system analyzes the visible damage, suggests an issue category, estimates severity, and provides a recommended action.
+
+4
+00:00:27,233 --> 00:00:30,699
+Citizens can review the result before submitting.
+
+5
+00:00:30,699 --> 00:00:38,622
+After reviewing the details and location, citizens submit their complaint and receive a unique tracking reference.

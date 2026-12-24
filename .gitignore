@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env*.local
+prisma/dev.db
+prisma/dev.db-journal
+uploads/complaints/*
+uploads/repairs/*
+!uploads/**/.gitkeep
+artifacts/demo-video/tools
+artifacts/demo-video/raw
+artifacts/demo-video/raw-recordings
+*.log
+next-env.d.ts
+tsconfig.tsbuildinfo

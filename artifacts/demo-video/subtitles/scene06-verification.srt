@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:03,922
+FixTrack AI closes the loop through repair verification.
+
+2
+00:00:03,922 --> 00:00:11,765
+Municipal officers review the submitted evidence and confirm whether the infrastructure issue has actually been resolved.
+
+3
+00:00:11,765 --> 00:00:16,177
+This keeps accountability at the center of the process.

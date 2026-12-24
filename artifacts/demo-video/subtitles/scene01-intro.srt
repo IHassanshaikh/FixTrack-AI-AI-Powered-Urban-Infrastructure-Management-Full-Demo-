@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:03,285
+Cities face infrastructure problems every day.
+
+2
+00:00:03,285 --> 00:00:18,067
+From damaged roads and blocked drainage systems to water leaks and unsafe public spaces, identifying and resolving these problems requires coordination between citizens, authorities, and maintenance teams.
+
+3
+00:00:18,067 --> 00:00:23,541
+FixTrack AI brings that entire process into one intelligent platform.
