@@ -14,7 +14,7 @@ export function SiteFooter() {
             </div>
             <p className="text-sm leading-relaxed text-slate-400">
               AI-assisted citizen infrastructure reporting, radius clustering, and verified
-              municipal repair management powered by local SQLite.
+              municipal repair management powered by a Prisma-backed database.
             </p>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-emerald-400">
               <ShieldCheck className="h-3.5 w-3.5" />

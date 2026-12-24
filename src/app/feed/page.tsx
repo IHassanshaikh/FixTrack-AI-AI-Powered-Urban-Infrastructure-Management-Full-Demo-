@@ -86,7 +86,7 @@ export default async function PublicFeedPage() {
           </p>
           <h1 className="mt-1 text-3xl font-bold text-slate-900">Public Infrastructure Reports</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Every report below is live from SQLite. Like, comment, reshare, or track any issue.
+            Every report below is live from the FixTrack AI database. Like, comment, reshare, or track any issue.
           </p>
         </div>
         <CommunityFeedClient

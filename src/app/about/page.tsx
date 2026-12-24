@@ -44,8 +44,8 @@ export default async function AboutPage() {
             },
             {
               icon: Database,
-              title: "Local-First Reliability",
-              desc: "Built on a genuine local SQLite database with deterministic priority scoring and complete status audit history.",
+              title: "Reliable Persistence",
+              desc: "Built on a Prisma-backed database (SQLite locally, Turso/libSQL when hosted) with deterministic priority scoring and complete status audit history.",
             },
           ].map((item) => {
             const Icon = item.icon;

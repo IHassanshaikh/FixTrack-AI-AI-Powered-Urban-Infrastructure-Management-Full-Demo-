@@ -36,7 +36,7 @@ export default async function GalleryPage() {
               Infrastructure Issues & Work Done
             </h1>
             <p className="mt-2 max-w-2xl text-slate-600">
-              Every photograph below comes directly from citizen reports stored in our local SQLite
+              Every photograph below comes directly from citizen reports stored in our persistent
               database. Click any card to inspect its live repair status.
             </p>
           </div>

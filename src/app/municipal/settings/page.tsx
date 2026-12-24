@@ -4,7 +4,12 @@ import { PageHeader } from "@/components/shared/page-header";
 export default async function MunicipalSettingsPage() {
   await requireRole("MUNICIPAL");
   const aiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
-  const modelName = process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash";
+  const modelName = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const databaseUrl = process.env.TURSO_DATABASE_URL || process.env.DATABASE_URL || "";
+  const usingHostedDatabase =
+    Boolean(process.env.TURSO_DATABASE_URL) ||
+    databaseUrl.startsWith("libsql://") ||
+    databaseUrl.startsWith("https://");
 
   return (
     <div>
@@ -16,7 +21,17 @@ export default async function MunicipalSettingsPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <h3 className="text-sm font-bold text-slate-900">Database Storage</h3>
           <p className="mt-1 text-sm text-slate-600">
-            Local SQLite database at <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">prisma/dev.db</code>.
+            {usingHostedDatabase ? (
+              <>
+                Hosted Turso (libSQL) database with persistent serverless storage for complaints,
+                evidence photos, and audit history.
+              </>
+            ) : (
+              <>
+                Local SQLite database at{" "}
+                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">prisma/dev.db</code>.
+              </>
+            )}
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">

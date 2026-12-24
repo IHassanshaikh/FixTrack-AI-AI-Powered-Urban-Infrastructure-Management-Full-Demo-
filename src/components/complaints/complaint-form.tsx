@@ -312,7 +312,7 @@ export function ComplaintForm() {
             <div>
               <h2 className="text-xl font-bold text-[#16191D]">2. Upload infrastructure photograph</h2>
               <p className="text-sm text-[#5C616B]">
-                Clear JPEG, PNG, or WebP images (max 5 MB) help AI and municipal officers assess severity.
+                Clear JPEG, PNG, or WebP images (max 4 MB) help AI and municipal officers assess severity.
               </p>
             </div>
 
@@ -321,7 +321,7 @@ export function ComplaintForm() {
               <span className="text-sm font-bold text-[#16191D]">
                 {uploading ? "Uploading photograph..." : "Click to upload photograph"}
               </span>
-              <span className="mt-1 text-xs text-[#5C616B]">PNG, JPG or WebP (max 5 MB)</span>
+              <span className="mt-1 text-xs text-[#5C616B]">PNG, JPG or WebP (max 4 MB)</span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"

@@ -75,7 +75,7 @@ export default function LoginPage() {
             {[
               "Real-time community feed with likes, comments & reshares",
               "Deterministic 0–100 priority scoring for fair triage",
-              "100% local SQLite database with full audit trail",
+              "Persistent database with full audit trail",
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-red-400" />

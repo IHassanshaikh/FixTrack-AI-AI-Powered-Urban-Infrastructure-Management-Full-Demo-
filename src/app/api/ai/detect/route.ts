@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       );
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      return NextResponse.json({ error: "Image must be under 5 MB." }, { status: 400 });
+      return NextResponse.json({ error: "Image must be 4 MB or smaller." }, { status: 400 });
     }
 
     const arrayBuffer = await file.arrayBuffer();

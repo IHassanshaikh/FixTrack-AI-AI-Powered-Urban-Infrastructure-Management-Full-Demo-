@@ -11,7 +11,7 @@ export default async function MunicipalAnalyticsPage() {
     <div>
       <PageHeader
         title="Infrastructure Analytics"
-        description="Live statistics queried directly from the local SQLite database."
+        description="Live statistics queried directly from the FixTrack AI database."
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">

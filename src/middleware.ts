@@ -14,9 +14,15 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // On HTTPS deployments (Vercel, etc.) Auth.js stores the session in the
+  // `__Secure-authjs.session-token` cookie. Local HTTP dev uses the
+  // non-prefixed cookie, so pick the matching name for the request protocol.
+  const isSecure =
+    req.nextUrl.protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
+    secureCookie: isSecure,
   });
 
   if (!token) {

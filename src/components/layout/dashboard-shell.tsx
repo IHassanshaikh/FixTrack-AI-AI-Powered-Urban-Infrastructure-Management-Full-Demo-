@@ -150,7 +150,7 @@ export function DashboardShell({
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700 sm:inline-flex">
-              Local SQLite Active
+              Database Connected
             </span>
           </div>
         </header>
