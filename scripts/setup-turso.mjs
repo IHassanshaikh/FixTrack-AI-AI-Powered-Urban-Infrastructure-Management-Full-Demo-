@@ -48,7 +48,8 @@ function runSeedScript(scriptPath) {
 
 async function main() {
   const url =
-    process.env.TURSO_DATABASE_URL ||
+    process.env.TURSO_MAIN_DATABASE_URL?.trim() ||
+    process.env.TURSO_DATABASE_URL?.trim() ||
     (process.env.DATABASE_URL?.startsWith("libsql://") ||
     process.env.DATABASE_URL?.startsWith("https://")
       ? process.env.DATABASE_URL
@@ -57,8 +58,9 @@ async function main() {
   if (!url) {
     if (process.env.VERCEL) {
       throw new Error(
-        "Missing TURSO_DATABASE_URL. Connect a Turso database to this Vercel project " +
-          "(Storage -> Turso) so TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are available, then redeploy. " +
+        "Missing Turso database URL. Connect a Turso database to this Vercel project " +
+          "and set TURSO_MAIN_DATABASE_URL / TURSO_MAIN_AUTH_TOKEN (main persistent database) " +
+          "or TURSO_DATABASE_URL / TURSO_AUTH_TOKEN, then redeploy. " +
           "Local SQLite files cannot persist on Vercel serverless functions."
       );
     }
@@ -67,7 +69,9 @@ async function main() {
   }
 
   const authToken =
-    process.env.TURSO_AUTH_TOKEN || process.env.DATABASE_AUTH_TOKEN;
+    process.env.TURSO_MAIN_AUTH_TOKEN ||
+    process.env.TURSO_AUTH_TOKEN ||
+    process.env.DATABASE_AUTH_TOKEN;
   const client = createClient({ url, authToken });
 
   const tablesResult = await client.execute(

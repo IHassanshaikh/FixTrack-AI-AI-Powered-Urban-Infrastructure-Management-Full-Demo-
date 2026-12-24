@@ -77,19 +77,21 @@ Vercel serverless functions cannot write to or share a local SQLite file (`prism
 
 1. In the Vercel project, open **Storage** (or Marketplace) and connect a **Turso** database to the project.
 2. Confirm these environment variables are available for Production (and Preview if desired):
-   - `TURSO_DATABASE_URL` (from Turso)
-   - `TURSO_AUTH_TOKEN` (from Turso)
+   - `TURSO_MAIN_DATABASE_URL` — the **main** Turso database URL from the Turso dashboard (for example `libsql://<db>-<org>.aws-us-east-1.turso.io`)
+   - `TURSO_MAIN_AUTH_TOKEN` — a database token for that main database
    - `AUTH_SECRET` (random secret, e.g. `openssl rand -base64 32`)
    - `AUTH_TRUST_HOST=true`
    - `GEMINI_API_KEY` (optional; AI falls back gracefully if omitted)
 3. Redeploy (push to `main` or trigger a manual deploy).
+
+> **Important — Turso database branching:** the Turso Vercel integration can inject a per-deployment branch URL (`TURSO_DATABASE_URL` with a host starting with `dpl-...`). Every new deployment then starts from a fresh branch, so live changes are lost on the next deploy. `TURSO_MAIN_DATABASE_URL` and `TURSO_MAIN_AUTH_TOKEN` take precedence over those integration variables and keep Production on the persistent main database. You can check which database is active in **Municipal → Settings** (it warns when a per-deployment branch is detected). Alternatively, disable database branching for Production in the Turso integration and use the standard `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` variables.
 
 During `npm run build`, `scripts/setup-turso.mjs` runs automatically:
 - creates the database schema from `prisma/turso-schema.sql` if the Turso database is empty,
 - creates the `Upload` table when upgrading an older database,
 - seeds demo users/complaints/photos if no seed data exists yet.
 
-`TURSO_DATABASE_URL` is also supported in `.env` if you want to run against Turso locally; when it is unset, local development continues to use `prisma/dev.db`.
+`TURSO_MAIN_DATABASE_URL` / `TURSO_DATABASE_URL` are also supported in `.env` if you want to run against Turso locally; when they are unset, local development continues to use `prisma/dev.db`.
 
 ---
 

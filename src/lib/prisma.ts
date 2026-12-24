@@ -6,7 +6,14 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function getTursoUrl() {
-  if (process.env.TURSO_DATABASE_URL) return process.env.TURSO_DATABASE_URL;
+  // Prefer an explicit main database over the per-deployment branch URL that
+  // the Turso Vercel integration injects (its host starts with "dpl-").
+  if (process.env.TURSO_MAIN_DATABASE_URL?.trim()) {
+    return process.env.TURSO_MAIN_DATABASE_URL.trim();
+  }
+  if (process.env.TURSO_DATABASE_URL?.trim()) {
+    return process.env.TURSO_DATABASE_URL.trim();
+  }
   const databaseUrl = process.env.DATABASE_URL;
   if (
     databaseUrl?.startsWith("libsql://") ||
@@ -17,19 +24,26 @@ function getTursoUrl() {
   return "";
 }
 
+function getTursoAuthToken() {
+  return (
+    process.env.TURSO_MAIN_AUTH_TOKEN ||
+    process.env.TURSO_AUTH_TOKEN ||
+    process.env.DATABASE_AUTH_TOKEN
+  );
+}
+
 function createPrismaClient() {
   const log: Array<"error" | "warn"> =
     process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"];
 
   // On Vercel (and other serverless hosts) the local SQLite file is not
   // writable or shared between invocations, so connect to a hosted Turso
-  // database when TURSO_DATABASE_URL is configured.
+  // database when configured.
   const tursoUrl = getTursoUrl();
   if (tursoUrl) {
     const adapter = new PrismaLibSQL({
       url: tursoUrl,
-      authToken:
-        process.env.TURSO_AUTH_TOKEN || process.env.DATABASE_AUTH_TOKEN,
+      authToken: getTursoAuthToken(),
     });
     return new PrismaClient({ adapter, log });
   }
